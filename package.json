@@ -1,0 +1,20 @@
+{
+  "name": "pi-openai-speed",
+  "version": "0.1.0",
+  "description": "Session-scoped Fast and Ultrafast requests for Pi's native OpenAI provider, gated by the ChatGPT account's advertised model tiers.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nobadwordss/pi-openai-speed.git"
+  },
+  "publishConfig": { "access": "public" },
+  "scripts": { "test": "node --test tests/speed.test.mjs" },
+  "keywords": ["pi-package", "pi-coding-agent", "extension", "openai", "fast-mode", "service-tier"],
+  "engines": { "node": ">=22.19" },
+  "peerDependencies": { "@earendil-works/pi-coding-agent": "*" },
+  "files": ["extensions/speed.ts", "CHANGELOG.md", "README.ko.md"],
+  "pi": {
+    "extensions": ["./extensions/speed.ts"]
+  }
+}
