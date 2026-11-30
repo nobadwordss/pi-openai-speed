@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.1]
+
+- Rename the npm package to `@nobadwords/pi-openai-fast`. The command is still `/speed`.
+
 ## [0.1.0]
 
 - Add `/speed` for Standard, Fast, and Ultrafast on Pi's native OpenAI Responses provider. ChatGPT OAuth speeds come from an explicit account-catalog check.

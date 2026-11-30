@@ -1,4 +1,4 @@
-# Pi OpenAI Speed
+# Pi OpenAI Fast
 
 [English](README.md)
 
@@ -6,13 +6,13 @@ Pi의 내장 **OpenAI Responses** 요청에 Fast·Ultrafast를 선택하는 `/sp
 
 ## 설치와 시험 실행
 
-태그가 붙은 소스 버전을 Pi에 설치합니다.
+npm에서 설치합니다.
 
 ```sh
-pi install git:github.com/nobadwordss/pi-openai-speed@v0.1.0
+pi install npm:@nobadwords/pi-openai-fast
 ```
 
-npm 게시 후에는 `pi install npm:pi-openai-speed`로도 설치할 수 있습니다. 로컬 체크아웃에서 한 번만 불러오려면 다음 명령을 사용하세요.
+0.1.0은 `pi-openai-speed`라는 이름으로 게시됐습니다. 로컬 체크아웃에서 한 번만 불러오려면 다음 명령을 사용하세요.
 
 ```sh
 pi --offline --no-extensions -e "$PWD"

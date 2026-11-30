@@ -1,4 +1,4 @@
-# Pi OpenAI Speed
+# Pi OpenAI Fast
 
 [한국어 안내](README.ko.md)
 
@@ -8,13 +8,13 @@ This independent extension is not affiliated with OpenAI or Pi. It does not supp
 
 ## Install or try it
 
-Install the tagged source release:
+Install from npm:
 
 ```sh
-pi install git:github.com/nobadwordss/pi-openai-speed@v0.1.0
+pi install npm:@nobadwords/pi-openai-fast
 ```
 
-Once the package is available on npm, use `pi install npm:pi-openai-speed`. From a local checkout, load just the speed extension for one invocation:
+Version 0.1.0 was published as `pi-openai-speed`. From a local checkout, load the extension for one invocation:
 
 ```sh
 pi --offline --no-extensions -e "$PWD"
@@ -58,7 +58,7 @@ Speed: Fast selected | last payload hook: priority inserted | last reported tier
 
 ## Development and distribution
 
-The `pi-openai-speed` package manifest exposes only `/speed`. Run `npm pack --dry-run` to inspect the archive. Tests are available from source but are not part of the npm package. The `pi-package` keyword makes a published npm package eligible for discovery on [Pi Packages](https://pi.dev/packages).
+The `@nobadwords/pi-openai-fast` package manifest exposes only `/speed`. Run `npm pack --dry-run` to inspect the archive. Tests are available from source but are not part of the npm package. The `pi-package` keyword makes a published npm package eligible for discovery on [Pi Packages](https://pi.dev/packages).
 
 Run `npm test` for the unit tests, which use synthetic catalog data. The [Pi integration tests](tests/speed.pi.test.mjs) exercise the real provider with fake credentials and mock HTTP/SSE, including the serialized POST. On Linux with a managed Pi 1.7.0 installation, run them in an isolated home and network namespace:
 
