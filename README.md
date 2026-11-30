@@ -36,7 +36,7 @@ pi --offline --no-extensions -e "$PWD"
 | `/speed ultrafast` | Add `service_tier: "ultrafast"` if supported and the request has no tier. |
 | `/speed status` | Show the current selection and availability in this session. |
 
-The choice is session-local. A fresh, resumed, forked, or reloaded session starts at Standard. Switch speeds while the session is idle. Switching to a model without the selected speed makes the choice inactive. A failed catalog check, authentication loss, or detected change in authentication kind or source clears verified speeds. After changing ChatGPT accounts or plans, check again.
+The choice is session-local. A fresh, resumed, or forked session starts at Standard. In the same live session, `/reload` keeps a verified choice and catalog in memory if the OpenAI route and authentication scope still match. Switch speeds while the session is idle. Switching to a model without the selected speed makes the choice inactive. A failed catalog check, authentication loss, or detected change in authentication kind or source clears verified speeds. After changing ChatGPT accounts or plans, check again.
 
 With a native **API key**, GPT‑6.2 Sol and Astra use a small local compatibility list. Direct Fast and Ultrafast commands work without querying the catalog.
 

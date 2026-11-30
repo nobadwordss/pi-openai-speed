@@ -17,7 +17,7 @@ function setup() {
 	};
 	let handler;
 	const ctx = {
-		model: sol, hasUI: true, isIdle: () => f.idle, hasPendingMessages: () => false,
+		model: sol, hasUI: true, sessionManager: { getSessionId: () => "fixture" }, isIdle: () => f.idle, hasPendingMessages: () => false,
 		modelRegistry: {
 			getRegisteredProviderIds: () => [], getAvailable: () => f.models,
 			getProviderAuthStatus: () => ({ configured: f.configured, source: "stored" }),
@@ -99,6 +99,14 @@ test("a failed check and an authentication change both clear Fast", async () => 
 	f.oauth = false;
 	assert.equal(f.request().service_tier, undefined);
 	assert.equal(f.footer, "Speed: Standard");
+
+	f.oauth = true;
+	await f.menu(CHECK, "Fast");
+	f.emit("session_shutdown", { reason: "reload" });
+	f.oauth = false;
+	f.emit("session_start", { reason: "reload" });
+	assert.equal(f.footer, "Speed: Standard");
+	assert.equal(f.request().service_tier, undefined);
 });
 
 test("a different request model or an ambiguous provider route keeps the original payload", async () => {
@@ -110,7 +118,11 @@ test("a different request model or an ambiguous provider route keeps the origina
 });
 
 test("a slow check cannot apply after Standard or a new session", async () => {
-	for (const reset of [f => f.command("standard"), f => f.emit("session_start", { reason: "reload" })]) {
+	const reload = f => {
+		f.emit("session_shutdown", { reason: "reload" });
+		f.emit("session_start", { reason: "reload" });
+	};
+	for (const reset of [f => f.command("standard"), reload]) {
 		const f = setup();
 		let finish;
 		let started;

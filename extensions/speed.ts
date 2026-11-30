@@ -11,6 +11,18 @@ type AuthKind = "oauth" | "api-key";
 type AuthSource = ReturnType<ExtensionContext["modelRegistry"]["getProviderAuthStatus"]>["source"];
 interface AuthScope { kind: AuthKind; source: AuthSource }
 interface SpeedCheck extends AuthScope { catalog: Catalog | undefined }
+interface ReloadState {
+	sessionId: string;
+	selection: Mode;
+	checked: SpeedCheck;
+}
+
+// Pi recreates the extension module on reload but keeps the live session manager.
+const reloadKey = Symbol.for("nobadwords.pi-openai-fast.reload.v1");
+const memory = globalThis as typeof globalThis & {
+	[reloadKey]?: WeakMap<ExtensionContext["sessionManager"], ReloadState>;
+};
+const reloadStates = memory[reloadKey] ??= new WeakMap();
 const premium: readonly Premium[] = ["fast", "ultrafast"];
 // Public API compatibility, exclusively for a positively resolved native API key. Never an OAuth fallback.
 const API_KEY: Catalog = new Map(["gpt-6.2-sol", "gpt-6.2-astra"].map(id => [id, premium]));
@@ -201,9 +213,27 @@ export default function speed(pi: ExtensionAPI, get: typeof fetch = fetch): void
 		checked = undefined;
 	}
 
-	pi.on("session_shutdown", reset);
-	pi.on("session_start", (_event, ctx) => {
+	pi.on("session_shutdown", ({ reason }, { sessionManager }) => {
+		if (reason === "reload" && checked?.catalog) {
+			reloadStates.set(sessionManager, { sessionId: sessionManager.getSessionId(), selection, checked });
+		} else {
+			reloadStates.delete(sessionManager);
+		}
 		reset();
+	});
+	pi.on("session_start", ({ reason }, ctx) => {
+		reset();
+		const { sessionManager } = ctx;
+		const saved = reloadStates.get(sessionManager);
+		reloadStates.delete(sessionManager);
+		if (reason === "reload" && saved?.sessionId === sessionManager.getSessionId()) {
+			if (sameAuth(saved.checked, policy(ctx).scope)) {
+				checked = saved.checked;
+				selection = saved.selection;
+			} else {
+				checked = null;
+			}
+		}
 		showStatus(ctx);
 	});
 	pi.on("model_select", (_event, ctx) => {

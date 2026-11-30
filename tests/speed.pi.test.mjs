@@ -87,7 +87,7 @@ async function nativeSession(t, oauth) {
 	});
 }
 
-native("OAuth applies the checked tier on the wire, preserves Flex, and returns to Standard after reload", async t => {
+native("OAuth preserves Flex and retains the selected tier across reload in the same session", async t => {
 	const f = await nativeSession(t, true);
 	assert.equal(await f.sentTier(), undefined);
 	await f.choose("Fast");
@@ -96,8 +96,8 @@ native("OAuth applies the checked tier on the wire, preserves Flex, and returns 
 	assert.equal(await f.sentTier(), "flex");
 	f.existingTier = undefined;
 	await f.session.reload();
-	assert.equal(f.footer, "Speed: Standard");
-	assert.equal(await f.sentTier(), undefined);
+	assert.equal(f.footer, "Speed: Fast selected");
+	assert.equal(await f.sentTier(), "priority");
 	assert.equal(f.gets, 1);
 });
 
