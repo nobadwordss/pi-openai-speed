@@ -3,6 +3,7 @@
 ## [0.1.1]
 
 - Rename the npm package to `@nobadwords/pi-openai-fast`. The command is still `/speed`.
+- Simplify speed state. Reload starts at Standard, and `/speed status` shows the current selection and availability. Change speeds while the session is idle.
 
 ## [0.1.0]
 
