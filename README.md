@@ -1,4 +1,4 @@
-# Pi OpenAI Speed
+# Pi OpenAI Fast
 
 [한국어 안내](README.ko.md)
 
@@ -8,13 +8,13 @@ This independent extension is not affiliated with OpenAI or Pi. It does not supp
 
 ## Install or try it
 
-Install the tagged source release:
+Install from npm:
 
 ```sh
-pi install git:github.com/nobadwordss/pi-openai-speed@v0.1.0
+pi install npm:@nobadwords/pi-openai-fast
 ```
 
-Once the package is available on npm, use `pi install npm:pi-openai-speed`. From a local checkout, load just the speed extension for one invocation:
+Version 0.1.0 was published as `pi-openai-speed`. From a local checkout, load the extension for one invocation:
 
 ```sh
 pi --offline --no-extensions -e "$PWD"
@@ -26,7 +26,7 @@ pi --offline --no-extensions -e "$PWD"
 
 1. Select a model from `openai`. If you use **Sign in with ChatGPT**, open `/speed` and choose **Check available speeds**. Opening or closing the picker does not query the account. The check uses your existing Pi login for one `GET https://api.openai.com/v1/models` request and does not generate a response.
 2. Choose Fast or Ultrafast if shown for the current model. A check always resets the selection to Standard. Even a successful check does not restore a previous premium selection automatically.
-3. Use `/speed status` to inspect the selection and observed tier. Use `/speed standard` to stop the extension from adding a tier. Premium requests may increase charges or plan usage, including background requests.
+3. Use `/speed status` to inspect the current selection. Use `/speed standard` to stop the extension from adding a tier. Premium requests may increase charges or plan usage, including background requests.
 
 | Command | Behavior |
 | --- | --- |
@@ -34,21 +34,13 @@ pi --offline --no-extensions -e "$PWD"
 | `/speed standard` | Leave the request unchanged. This does not force `service_tier: "default"`. |
 | `/speed fast` | Add `service_tier: "priority"` if supported and the request has no tier. |
 | `/speed ultrafast` | Add `service_tier: "ultrafast"` if supported and the request has no tier. |
-| `/speed status` | Show the selection, latest payload-hook decision, and latest tier reported by the server. No network request. |
+| `/speed status` | Show the current selection and availability in this session. |
 
-The choice is session-local. `/reload` in the same live session retains a verified choice and list in memory when the OpenAI route and authentication scope still pass the checks. Reload sends no catalog request and clears request observations. Starting, resuming, or forking a session starts at Standard. Switching models retains the choice but only applies it on an eligible model; Ultrafast does not silently fall back to Fast. A detected change in authentication kind or source, or a loss of authentication, discards the checked list and resets the selection. Switching between two ChatGPT accounts of the same authentication type or changing plans is not detected: select Standard before the change, then check again. Failed or unreadable checks never grant premium options. A valid empty list means the model advertised no extra speeds.
+The choice is session-local. A fresh, resumed, or forked session starts at Standard. In the same live session, `/reload` keeps a verified choice and catalog in memory if the OpenAI route and authentication scope still match. Switch speeds while the session is idle. Switching to a model without the selected speed makes the choice inactive. A failed catalog check, authentication loss, or detected change in authentication kind or source clears verified speeds. After changing ChatGPT accounts or plans, check again.
 
-For a native **API key**, the extension uses a local compatibility list for GPT‑6.2 Sol and Astra rather than querying an account catalog. This is not a promise of API entitlement. In a fresh API-key session, the direct Fast and Ultrafast commands can check local eligibility without opening the picker.
+With a native **API key**, GPT‑6.2 Sol and Astra use a small local compatibility list. Direct Fast and Ultrafast commands work without querying the catalog.
 
-## What the status means
-
-```text
-Speed: Fast selected | last payload hook: priority inserted | last reported tier: default
-```
-
-- **Selected** is your preference. If another extension or the caller already provided a tier, it is preserved. A conflict is shown as, for example, `flex preserved (not replaced by priority)`.
-- **Payload hook** is what this extension saw or changed at its hook, not a capture of the final HTTP request. Later hooks can change the payload again.
-- **Reported tier** is the latest value observed in a matching model’s completion event, including `default`. `unknown` means a completion had no usable tier; `not observed` means no completion was observed. The two observations are not paired by request ID and may include cache warming or other background requests. Neither confirms faster processing or billing.
+The footer and `/speed status` show your selection. The extension preserves any tier already set on the request. It does not track the tier reported by the server.
 
 ## Scope and data handling
 
@@ -58,7 +50,7 @@ Speed: Fast selected | last payload hook: priority inserted | last reported tier
 
 ## Development and distribution
 
-The `pi-openai-speed` package manifest exposes only `/speed`. Run `npm pack --dry-run` to inspect the archive. Tests are available from source but are not part of the npm package. The `pi-package` keyword makes a published npm package eligible for discovery on [Pi Packages](https://pi.dev/packages).
+The `@nobadwords/pi-openai-fast` package manifest exposes only `/speed`. Run `npm pack --dry-run` to inspect the archive. Tests are available from source but are not part of the npm package. The `pi-package` keyword makes a published npm package eligible for discovery on [Pi Packages](https://pi.dev/packages).
 
 Run `npm test` for the unit tests, which use synthetic catalog data. The [Pi integration tests](tests/speed.pi.test.mjs) exercise the real provider with fake credentials and mock HTTP/SSE, including the serialized POST. On Linux with a managed Pi 1.7.0 installation, run them in an isolated home and network namespace:
 
