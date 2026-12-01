@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.2]
+
+- Restore payload-hook and reported-tier status observations, branch-scoped `/reload` state, and idle waiting.
+- Preserve observations across unrelated provider requests, hide the check option when unauthenticated, and report safe failure reasons (HTTP status / timeout).
+
 ## [0.1.1]
 
 - Rename the npm package to `@nobadwords/pi-openai-fast`. The command is still `/speed`.
