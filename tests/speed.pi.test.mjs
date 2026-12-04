@@ -16,7 +16,7 @@ const STD = ["Standard", CHECK], FAST = ["Standard", "Fast", CHECK], BOTH = ["St
 const entry = (slug, ...ids) => ({ slug, visibility: "list", supported_in_api: true, service_tiers: ids.map(id => ({ id })) });
 const snapshot = { models: [entry(sol, "priority", "ultrafast"), entry(astra, "priority")] };
 
-async function nativeSession(t, { chatGPT = false, id = sol, ui, respond, waiting, unboundWait, extras = [], loadFile } = {}) {
+async function nativeSession(t, { chatGPT = false, id = sol, ui, respond, waiting, unboundWait, extras = [], loadFile, providerRetries = 0 } = {}) {
 	assert.ok(process.env.PI_OFFLINE === "1" && !Object.keys(process.env).some(key => key.startsWith("OPENAI_")),
 		"Run with an empty environment and network isolation as described in README.md");
 	const folder = await mkdtemp(join(tmpdir(), "pi-speed-test-"));
@@ -31,7 +31,7 @@ async function nativeSession(t, { chatGPT = false, id = sol, ui, respond, waitin
 		: { type: "api_key", key: keyFor(oauth) });
 	let usingOAuth = chatGPT;
 	await setCredential(usingOAuth);
-	const settingsManager = SettingsManager.inMemory({ compaction: { enabled: false }, retry: { enabled: false, provider: { maxRetries: 0 } }, cacheWarming: "off" });
+	const settingsManager = SettingsManager.inMemory({ compaction: { enabled: false }, retry: { enabled: false, provider: { maxRetries: providerRetries } }, cacheWarming: "off" });
 	const rt = await ModelRuntime.create({ credentials, modelsPath: null, allowModelNetwork: false });
 	const f = { data: snapshot, gets: 0, menus: [], answers: [], notices: [], statuses: [], requests: [], payloads: [], hosts: [] };
 	const fakeGet = async (url, init) => {
@@ -130,6 +130,35 @@ native("an existing tier is preserved on the wire even when Fast is selected", a
 	}
 	assert.deepEqual(f.requests, f.payloads);
 	f.suppliedTier = undefined; assert.equal(await f.send(), "priority");
+});
+
+native("HTTP retry repeats the same Responses body; Standard omits the tier and explicit tiers survive", async t => {
+	const f = await nativeSession(t, { providerRetries: 1, respond: (_r, n) => n % 2 === 1
+		? Response.json({ error: { message: "fixture unavailable" } }, { status: 503, headers: { "retry-after-ms": "1" } })
+		: completedResponse(sol, "default") });
+	for (const [mode, supplied, expected] of [
+		["standard", undefined, undefined], ["fast", undefined, "priority"],
+		["ultrafast", undefined, "ultrafast"], ["fast", "default", "default"], ["fast", "future-tier", "future-tier"],
+	]) {
+		await f.cmd(mode); f.suppliedTier = supplied;
+		const start = f.requests.length;
+		await f.session.prompt("fixture");
+		assert.equal(f.session.state.messages.at(-1).stopReason, "stop");
+		const attempts = f.requests.slice(start);
+		assert.equal(attempts.length, 2); assert.deepEqual(attempts[1], attempts[0]);
+		assert.equal(Object.hasOwn(attempts[0], "service_tier"), expected !== undefined);
+		assert.equal(attempts[0].service_tier, expected);
+	}
+	assert.equal(f.gets, 0);
+});
+
+native("tier rejection is surfaced without downgrade, credential switch or automatic catalog recheck", async t => {
+	const f = await nativeSession(t, { chatGPT: true, providerRetries: 1, respond: () =>
+		Response.json({ error: { message: "fixture tier rejected", param: "service_tier" } }, { status: 400 }) });
+	await f.menu(CHECK, "Fast"); await f.session.prompt("fixture");
+	assert.equal(f.session.state.messages.at(-1).stopReason, "error");
+	assert.deepEqual(f.requests.map(p => p.service_tier), ["priority"]);
+	assert.equal(f.gets, 1); assert.equal(await f.detail(), status("Fast selected", "priority inserted"));
 });
 
 native("native API key: direct commands need no catalog GET; Standard preserves supplied tier and effective effort", async t => {

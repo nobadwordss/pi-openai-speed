@@ -40,7 +40,7 @@ pi --offline --no-extensions -e "$PWD"
 
 ## 요청과 개인정보
 
-- 하단 상태와 `/speed status`에는 선택값이 표시됩니다. 요청에 이미 지정된 `service_tier`는 보존합니다. 서버가 보고한 티어는 추적하지 않습니다.
+- 하단 상태와 `/speed status`에는 선택값이 표시됩니다. 요청에 이미 지정된 `service_tier`는 보존합니다. `/speed status`는 마지막 요청 훅의 처리와 완료 응답에서 서버가 보고한 티어를 구분합니다. 예를 들어 Fast를 선택해도 `priority inserted`와 `last reported tier: default`가 함께 표시될 수 있습니다. 선택값은 처리 속도나 과금을 보장하지 않으며, 서버 보고값이 없으면 추정하지 않습니다.
 - OAuth 조회에는 Pi가 해석한 기존 인증만 사용합니다. 리디렉션·재시도·API 키 폴백이 없으며, 인증을 해석할 때 Pi 자체가 토큰을 갱신할 수 있습니다. 확장은 인증 정보나 원본 목록을 디스크에 저장하지 않고 텔레메트리를 보내지 않습니다.
 - 정확한 모델과 티어를 확인하고, 다른 경로에 같은 모델 ID가 있거나 OAuth 인증·계정 헤더가 충돌하면 요청에 개입하지 않습니다. [Pi의 요청 훅](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/docs/extensions.md#before_provider_request)으로는 최종 송신 인증과 목적지를 확인할 수 없습니다.
 

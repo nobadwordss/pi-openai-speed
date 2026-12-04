@@ -40,7 +40,7 @@ The choice is session-local. A fresh, resumed, or forked session starts at Stand
 
 With a native **API key**, GPT‑6.2 Sol and Astra use a small local compatibility list. Direct Fast and Ultrafast commands work without querying the catalog.
 
-The footer and `/speed status` show your selection. The extension preserves any tier already set on the request. It does not track the tier reported by the server.
+The footer and `/speed status` show your selection. The extension preserves any tier already set on the request. `/speed status` separates the last payload-hook decision from the tier reported by a completed response. For example, Fast can show `priority inserted` and `last reported tier: default`. A selection is not proof of processing speed or billing. A missing or unobserved tier is not inferred.
 
 ## Scope and data handling
 

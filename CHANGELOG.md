@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.3]
+
+- Document the difference between the selected speed, request tier, and server-reported tier.
+- Verify HTTP retries preserve the complete Responses payload and tier rejections do not trigger downgrades or auth fallback. No runtime behavior changes.
+
 ## [0.1.2]
 
 - Restore payload-hook and reported-tier status observations, branch-scoped `/reload` state, and idle waiting.
